@@ -4,6 +4,7 @@ import { execSync } from "child_process";
 import path from "path";
 import { fileURLToPath } from "url";
 import fs from "fs";
+import seed from "./database/seed.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 4000;
@@ -15,7 +16,7 @@ function autoSeedIfEmpty() {
 
   if (count === 0) {
     console.log("No users found, running seed script...");
-    execSync("node database/seed.js", { cwd: __dirname, stdio: "inherit" });
+    seed();
   }
 }
 

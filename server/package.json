@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node index.js",
     "start": "node index.js",
-    "seed": "node database/seed.js",
+    "seed": "node -e \"import('./database/seed.js').then(m => m.default())\"",
     "test": "vitest run"
   },
   "dependencies": {

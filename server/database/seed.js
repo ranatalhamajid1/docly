@@ -26,7 +26,7 @@ const WELCOME_DOC = {
   ],
 };
 
-function seed() {
+export default function seed() {
   const insertUser = db.prepare(
     "INSERT OR IGNORE INTO users (name, email, password) VALUES (?, ?, ?)"
   );
@@ -55,4 +55,4 @@ function seed() {
   SEED_USERS.forEach((u) => console.log(`  ${u.email} / ${u.password}`));
 }
 
-seed();
+
