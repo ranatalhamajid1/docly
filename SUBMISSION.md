@@ -7,9 +7,9 @@ Project: **Docly — Collaborative Document Editor**
 - [x] **Architecture** — see [`ARCHITECTURE.md`](./ARCHITECTURE.md): system diagram, request flow, data model, tradeoffs, and rationale for SQLite / TipTap / mocked auth.
 - [x] **AI Workflow** — see [`AI_WORKFLOW.md`](./AI_WORKFLOW.md): tools used, where AI accelerated development, what was modified, how correctness was verified.
 - [x] **Tests** — `server/tests/documents.test.js` (Vitest + Supertest), 4 passing tests covering document creation and share validation. Run with `cd server && npm test`.
-- [ ] **Deployment URL** — `TODO: add frontend (Vercel) URL`
-- [ ] **Deployment URL (API)** — `TODO: add backend (Render) URL`
-- [ ] **Video URL** — `TODO: add walkthrough video URL`
+- [x] **Deployment URL** — https://docly-sable.vercel.app
+- [x] **Deployment URL (API)** — https://docly-qe0s.onrender.com
+- [x] **Video URL** — https://drive.google.com/file/d/1tlLXNyKyhDHt1BSl1pqhzUbhJnHzbTx2/view?usp=sharing
 - [x] **Seed users**
 
   | Email | Password |

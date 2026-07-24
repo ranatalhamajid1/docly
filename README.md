@@ -2,8 +2,8 @@
 
 A lightweight, Google Docs–inspired document editor built as a full-stack take-home assignment. Users can create rich-text documents, format them with a TipTap-powered toolbar, import `.txt`/`.md` files, and share documents with other seeded users.
 
-> Live demo: `TODO — add deployment URL`
-> Walkthrough video: `TODO — add video URL`
+> Live demo: https://docly-sable.vercel.app
+> Walkthrough video: https://drive.google.com/file/d/1tlLXNyKyhDHt1BSl1pqhzUbhJnHzbTx2/view?usp=sharing
 
 ---
 
