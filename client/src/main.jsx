@@ -5,7 +5,7 @@ import "./styles.css";
 import { MotionConfig } from "framer-motion";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./app";
+import { App } from "./App";
 import { SessionProvider } from "./lib/session";
 
 createRoot(document.getElementById("root")).render(
