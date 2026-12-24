@@ -1,23 +1,28 @@
 {
-  "name": "collab-docs-server",
-  "version": "1.0.0",
-  "description": "Backend for Collaborative Document Editor",
+  "name": "docly-server",
+  "version": "2.0.0",
+  "description": "Accounts, pages and live editing for Docly",
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "dev": "node index.js",
+    "dev": "node --watch --env-file-if-exists=.env index.js",
     "start": "node index.js",
-    "seed": "node -e \"import('./database/seed.js').then(m => m.default())\"",
-    "test": "vitest run"
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "express": "^4.19.2",
-    "multer": "^2.0.1",
-    "bcryptjs": "^2.4.3"
+    "@hocuspocus/server": "^4.11.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "ws": "^8.23.4",
+    "y-protocols": "^1.0.7",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
-    "vitest": "^2.1.1",
-    "supertest": "^7.0.0"
+    "@hocuspocus/provider": "^4.11.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
   }
 }
