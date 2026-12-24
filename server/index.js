@@ -1,29 +1,21 @@
+import { createServer } from "node:http";
+import { tidy } from "./accounts.js";
 import { createApp } from "./app.js";
-import db from "./database/db.js";
-import { execSync } from "child_process";
-import path from "path";
-import { fileURLToPath } from "url";
-import fs from "fs";
-import seed from "./database/seed.js";
+import { listenLive } from "./live.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = process.env.PORT || 4000;
+const port = process.env.PORT || 4000;
+const server = createServer(createApp());
+const stopLive = listenLive(server);
+server.listen(port, () => console.log(`Docly's server is running on port ${port}`));
 
-// Auto-seed on first boot if the users table is empty, so the app works
-// immediately after `npm install && npm run dev` with no extra steps.
-function autoSeedIfEmpty() {
-  const { count } = db.prepare("SELECT COUNT(*) as count FROM users").get();
+tidy();
+setInterval(tidy, 60 * 60 * 1000).unref();
 
-  if (count === 0) {
-    console.log("No users found, running seed script...");
-    seed();
-  }
+// Hosts send SIGTERM before a restart. Save what people are writing first.
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.once(signal, async () => {
+    server.close();
+    await stopLive();
+    process.exit(0);
+  });
 }
-
-autoSeedIfEmpty();
-
-const app = createApp();
-
-app.listen(PORT, () => {
-  console.log(`Collaborative Document Editor API running on http://localhost:${PORT}`);
-});
