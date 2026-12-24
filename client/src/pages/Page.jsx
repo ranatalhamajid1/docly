@@ -54,6 +54,7 @@ function useLive(id, onChange) {
             // The server also reconnects people when what they may do has changed.
             changed.current();
           },
+          onStateless: () => changed.current(),
           onStatus: ({ status }) => setOnline(status !== "disconnected"),
           onUnsyncedChanges: ({ number }) => setUnsaved(number),
           onAuthenticationFailed: () => changed.current(),

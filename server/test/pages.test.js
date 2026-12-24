@@ -90,6 +90,7 @@ test("removing someone cuts them off at once, and an old link stops working", as
   await owner("PUT", `/pages/${id}/link`, { can: null });
   assert.equal((await owner("DELETE", `/pages/${id}/people/${omarId}`, {})).status, 200);
   await until(() => open.states.includes("refused"), "Omar to be cut off");
+  assert.ok(open.states.includes("access changed"), "Omar's page is told straight away");
   assert.equal((await omar("GET", `/pages/${id}`)).status, 404);
   assert.equal((await omar("POST", `/invites/${token}`, {})).status, 404);
   open.leave();
