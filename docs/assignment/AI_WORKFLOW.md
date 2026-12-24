@@ -1,5 +1,7 @@
 # AI Workflow
 
+> Written for the first version, in July 2026. Docly has since been rebuilt: see the [README](../../README.md).
+
 ## AI tools used
 
 - **Claude** (Anthropic) was used as the primary pair-programmer for this entire assignment — generating the initial backend and frontend scaffolding, iterating on the data model, writing the TipTap integration, and drafting this documentation set.

@@ -1,5 +1,7 @@
 # Architecture
 
+> Written for the first version, in July 2026. Docly has since been rebuilt: see the [README](../../README.md).
+
 ## Overview
 
 Docly is a conventional two-tier web app: a React SPA talking to a REST API over JSON, backed by a single SQLite file. There's no real-time layer, no queue, no external services — the goal was a small, legible system that's easy for a reviewer to trace end-to-end in one sitting.

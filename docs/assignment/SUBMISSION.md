@@ -1,5 +1,7 @@
 # Submission Checklist
 
+> Written for the first version, in July 2026. Docly has since been rebuilt: see the [README](../../README.md).
+
 Project: **Docly — Collaborative Document Editor**
 
 - [x] **Source Code** — complete backend (`server/`) and frontend (`client/`), runs immediately after `npm install && npm run dev` in each directory.

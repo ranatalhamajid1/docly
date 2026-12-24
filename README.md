@@ -1,138 +1,78 @@
-# Docly — Collaborative Document Editor
+# Docly
 
-A lightweight, Google Docs–inspired document editor built as a full-stack take-home assignment. Users can create rich-text documents, format them with a TipTap-powered toolbar, import `.txt`/`.md` files, and share documents with other seeded users.
+Write on the same page as someone else, at the same time, each in your own colour. Then replay the page to see who wrote what, with every deleted word still there.
 
-> Live demo: https://docly-sable.vercel.app
-> Walkthrough video: https://drive.google.com/file/d/1tlLXNyKyhDHt1BSl1pqhzUbhJnHzbTx2/view?usp=sharing
+**Live:** https://docly-sable.vercel.app
 
----
+![The front page: a headline being corrected by a red and blue pencil](docs/front-page.jpg)
 
-## Features
+## What it does
 
-- **Authentication** — lightweight, mocked login against seeded users (no OAuth, no JWT refresh flow).
-- **Dashboard** — separate "Owned by you" and "Shared with you" sections, each document card shows title, owner, last-updated time, and quick actions.
-- **Rich text editor (TipTap)** — bold, italic, underline, headings (H1–H3), bullet/numbered lists, undo/redo, editable title, autosave indicator, and a manual Save button.
-- **File import** — upload a `.txt` or `.md` file and it's parsed into a new document (headings and lists are recognized); any other file type is rejected with a clear error.
-- **Sharing** — the owner shares a document by email; the backend verifies the user exists before granting access. Shared users can view and edit, but cannot delete, rename, or re-share.
-- **Persistence** — SQLite via `better-sqlite3`; documents are stored as TipTap JSON and survive a refresh/restart.
-- **Autosave** — changes save automatically 5 seconds after the last edit, with a live "Saved / Saving… / Unsaved changes" indicator, in addition to `Ctrl+S` / the Save button.
+- **Write together.** Everyone's cursor and words appear as they type. Work done offline is merged when the connection returns.
+- **Replay a page.** Drag through its history in each writer's colour, watch it play, and go back to any version.
+- **Share with a link.** Let people edit or only read, change that per person, or turn the link off. Removing someone cuts them off at once.
+- **Start without an account.** A guest can sign up later and keep the same pages.
+- **Bring files in and out.** Opens `.txt` and `.md`, saves Markdown, and prints cleanly.
+- **Undo deletions.** Deleted pages stay in the bin for 30 days.
 
-## Tech stack
+![Two people writing on one page](docs/two-people.jpg)
 
-**Frontend:** React 19, Vite, Tailwind CSS v4, React Router, Axios, TipTap
-**Backend:** Node.js, Express, SQLite (`better-sqlite3`), Multer, CORS, bcryptjs
-**Testing:** Vitest + Supertest
+## How it works
 
-## Project structure
+| Part | Built with |
+| --- | --- |
+| `client/` | React 19, Vite, Tiptap, Yjs, Framer Motion, plain CSS |
+| `server/` | Node, Express, Hocuspocus (WebSockets), Node's built-in SQLite |
 
-```
-collab-docs/
-├── client/                  # React frontend
-│   └── src/
-│       ├── components/      # Reusable UI (cards, modals, toolbar, header, ...)
-│       ├── pages/           # Login, Dashboard, Editor
-│       ├── layouts/         # (reserved for shared page layouts)
-│       ├── hooks/           # useAuth, useAutosave
-│       ├── services/        # axios instance + API calls
-│       ├── context/         # AuthContext
-│       └── utils/           # formatDate, etc.
-└── server/                  # Express backend
-    ├── routes/               # authRoutes, documentRoutes, uploadRoutes
-    ├── controllers/          # authController, documentController, uploadController
-    ├── middleware/           # auth, upload (multer), errorHandler
-    ├── database/             # schema.sql, db.js, seed.js
-    ├── utils/                # textToTiptap.js (markdown/txt → TipTap JSON)
-    ├── uploads/               # temp storage for uploaded files (cleared after import)
-    └── tests/                 # Vitest + Supertest tests
-```
+Each page is a [Yjs](https://yjs.dev) document, so two people can type in the same sentence without overwriting each other. The browser sends small changes over a WebSocket. The server saves the page, and keeps each change with its writer and time. The replay rebuilds the page from those changes.
 
-## Installation & running locally
+The website sends `/api` requests to the server through Vercel, so the sign-in cookie belongs to the site itself. Vercel can't forward WebSockets, so the browser opens that connection straight to the server, using a ticket that works once and expires after 30 seconds.
 
-You need Node.js 18+ installed. The backend and frontend run as two separate processes.
+## Security
 
-### 1. Backend
+- Passwords are hashed with scrypt. Sign-in tokens are stored only as hashes, in `HttpOnly`, `SameSite` cookies.
+- The server checks what a person may do on every request and every live connection. It drops edits from people who can only read, and never sends them the history.
+- Names and colours on cursors come from the server, so nobody can pretend to be someone else.
+- Requests that change something must be JSON, are limited in size and are rate limited.
+- A strict Content Security Policy allows no inline scripts or styles.
+
+## Run it
+
+You need Node 22.18 or newer. There is no database to install.
 
 ```bash
-cd server
-npm install
-npm run dev
+cd server && npm install && npm run dev
 ```
-
-The server starts on **http://localhost:4000**. On first boot it automatically creates the SQLite database and seeds it — no manual seed step required. If you ever want to reseed by hand:
-
-```bash
-npm run seed
-```
-
-### 2. Frontend
 
 In a second terminal:
 
 ```bash
-cd client
-npm install
-npm run dev
+cd client && npm install && npm run dev
 ```
 
-The app starts on **http://localhost:5173**. The Vite dev server proxies any request to `/api/*` to `http://localhost:4000`, so the frontend and backend talk to each other with zero extra configuration.
+Open http://localhost:5173.
 
-Open http://localhost:5173 and log in with one of the seed users below.
+| Server setting | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `4000` | Port to listen on |
+| `NODE_ENV` | | Set to `production` for secure cookies |
+| `DATABASE_PATH` | `server/data/docly.db` | Where pages are saved |
+| `RATE_LIMITS` | | `off` turns rate limits off, for tests only |
 
-## Seed users
+On Render, the server also reads the `RENDER` and `RENDER_EXTERNAL_URL` settings that Render adds. If the server moves, change its address in `client/vercel.json`.
 
-| Email | Password |
-|---|---|
-| `talha@test.com` | `123456` |
-| `reviewer@test.com` | `123456` |
-
-Passwords are stored bcrypt-hashed in SQLite; these are the plaintext values used to log in.
-
-## Environment variables
-
-**server/.env** *(optional — see `server/.env.example`)*
-```
-PORT=4000
-```
-
-**client/.env** *(optional — see `client/.env.example`)*
-```
-# Leave empty for local dev (uses the Vite proxy).
-# Set to your deployed backend URL in production, e.g.:
-VITE_API_URL=https://your-backend.onrender.com
-```
-
-## Database setup
-
-No manual setup needed. `better-sqlite3` creates `server/database/app.db` on first run and applies `schema.sql` (idempotent, uses `CREATE TABLE IF NOT EXISTS`). `index.js` also auto-runs the seed script the first time it detects an empty `users` table.
-
-Tables: `users`, `documents` (stores TipTap content as JSON text), `shares` (join table linking a document to a user it's been shared with).
-
-## Running tests
+## Test it
 
 ```bash
-cd server
-npm test
+cd server && npm test
+cd client && npm test
 ```
 
-This runs Vitest + Supertest against a disposable test database (the real `app.db` is backed up and restored automatically), covering document creation and share-validation rules (rejecting shares to unknown emails and duplicate shares).
+The server tests start a real server and connect several people to it. They cover sign-in, permissions, impersonation, live editing and imports.
 
-## Deployment
+## Known limits
 
-**Frontend → Vercel**
-1. Import the `client/` directory as the project root.
-2. Build command: `npm run build`, output directory: `dist`.
-3. Set the `VITE_API_URL` environment variable to your deployed backend URL.
+- The demo server is on Render's free plan. It sleeps when unused, so the first visit can take up to a minute, and it forgets its pages when it restarts.
+- There is no password reset, because the server doesn't send email.
 
-**Backend → Render**
-1. Create a new Web Service pointing at the `server/` directory.
-2. Build command: `npm install`, start command: `npm run dev` (or `npm start`).
-3. Because SQLite is file-based, use a Render **persistent disk** mounted at `server/database` if you need data to survive deploys/restarts — otherwise each deploy starts from a fresh, auto-seeded database.
-
-## Known limitations
-
-- **Mocked authentication** — no OAuth, no password reset, no JWT/refresh tokens; the current user is trusted client-side via a `x-user-id` header. This is intentional per the assignment scope and is **not** production-grade auth.
-- **No real-time collaboration** — two people editing the same document simultaneously will silently overwrite each other's autosave (last write wins). Out of scope per the assignment brief.
-- **SQLite on ephemeral disks** — without a persistent disk on the host, data resets on redeploy.
-- **Sharing permission is fixed at "edit"** — the schema supports a `permission` column for future view-only shares, but the current UI/flow always grants edit access, matching the assignment's described capabilities.
-- **Minimal markdown import** — `.md` import recognizes headings, bullet lists, and numbered lists only; it isn't a full CommonMark parser.
-- **No pagination** — the dashboard loads all owned/shared documents at once; fine for demo-scale data, would need pagination at real scale.
+The notes for the original July 2026 assignment are in [docs/assignment](docs/assignment).
