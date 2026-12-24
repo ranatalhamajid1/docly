@@ -70,6 +70,7 @@ export async function join(call, id, token) {
     token: token ?? (async () => (await call("POST", `/pages/${id}/ticket`, {})).body.ticket ?? "none"),
     onAuthenticationFailed: () => states.push("refused"),
     onSynced: () => states.push("synced"),
+    onStateless: ({ payload }) => states.push(payload),
   });
   await until(() => states.length, "the live connection");
   const text = document.getXmlFragment("default");

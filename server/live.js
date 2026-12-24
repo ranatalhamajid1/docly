@@ -100,7 +100,10 @@ export function reconnect(pageId, userId) {
   for (const connection of live.documents.get(pageId)?.getConnections() ?? []) {
     if (!userId || connection.context.user?.id === userId) {
       connection.readOnly = true;
+      // Proxies can sit on a closing connection for 20 seconds, so say it in a message as well.
+      connection.sendStateless("access changed");
       connection.webSocket.close(4205, "Access changed");
+      setTimeout(() => connection.webSocket.terminate(), 500).unref();
     }
   }
 }
