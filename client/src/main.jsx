@@ -1,16 +1,19 @@
+import "@fontsource-variable/besley/wght.css";
+import "@fontsource-variable/libre-franklin/wght.css";
+import "@fontsource/nothing-you-could-do/latin-400.css";
+import "./styles.css";
+import { MotionConfig } from "framer-motion";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import "./index.css";
-import App from "./App.jsx";
-import { AuthProvider } from "./context/AuthContext.jsx";
+import { App } from "./app";
+import { SessionProvider } from "./lib/session";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <SessionProvider>
         <App />
-      </AuthProvider>
-    </BrowserRouter>
-  </StrictMode>
+      </SessionProvider>
+    </MotionConfig>
+  </StrictMode>,
 );
